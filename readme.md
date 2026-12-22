@@ -35,6 +35,7 @@
 - 哔哩哔哩视频[一键下载](docs/api/bilibili/bilibili.md#bilibili视频下载)
 - 微博媒体资源[预览接口](docs/api/weibo/weibo.md#微博媒体预览)
 - 支持[IP代理池](https://github.com/ShilongLee/Crawler/wiki/%E4%BB%A3%E7%90%86)(轮换算法)。请求失败多半是 IP 被风控，可以加进代理池试试。还没有代理，[注册一个](https://www.rapidproxy.io/?ref=crawler)免费试用。
+- 支持 [Proxys.io](https://proxys.io/en) 代理。复制一条连接串即可使用，也可以通过 API 自动读取已有代理。[查看配置示例](docs/api/proxies/proxies.md#proxysio-快速接入)
 
 ## 快速开始
 
@@ -91,6 +92,18 @@
 首次使用需添加账号，例如：调用`http://localhost:8080/{platfrom}/add_account`添加账号，platfrom取`douyin`、`kuaishou`、`bilibili`、`xhs`、`taobao`、`jd`、`weibo`，接口详情请参考[API 文档](docs/doc.md)。
 
 然后在你的代码中调用API，获取公开的信息。
+
+### 使用 Proxys.io 代理（可选）
+
+已有代理的用户可以在启动前设置 `PROXYS_IO_PROXY`。运行下面的命令后，粘贴控制台提供的 `login:password@host:port` 并按回车，输入时不会显示内容。
+
+```bash
+read -s PROXYS_IO_PROXY
+export PROXYS_IO_PROXY
+make run
+```
+
+启动后访问 [代理状态](http://localhost:8080/proxies/proxys-io/status) 查看已加载的代理数量。批量读取、住宅代理和 Docker 用法见 [Proxys.io 快速接入](docs/api/proxies/proxies.md#proxysio-快速接入)。
 
 ## 文档
 

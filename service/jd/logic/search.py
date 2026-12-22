@@ -39,6 +39,8 @@ async def search(keyword: str, page: int, cookie: str) -> tuple[list, int]:
         logger.info(f'response url: {url}, body: {resp.text}')
         ret, total = parse_search_html(resp.text)
         return ret, total
+    except requests.ProxysIOError:
+        raise
     except Exception as e:
         logger.error(f"failed to request {url}, error: {e}")
         return [], 0

@@ -2,9 +2,9 @@ import httpx
 import json
 import time
 from data.driver import Proxies
-            
+from . import proxys_io
+
 proxyModel = Proxies("data/proxies/proxies.db")
-proxies = []
 
 class Response:
     def __init__(self, status_code, text):
@@ -14,36 +14,45 @@ class Response:
     def json(self):
         return json.loads(self.text)
 
-def retry_request(func, max_retries=3):
-    async def wrapper(*args, **kwargs):
-        retries = 0
-        while retries < max_retries:
-            try:
-                return await func(*args, **kwargs)
-            except (httpx.ConnectError, httpx.ReadTimeout) as e:
-                retries += 1
-        raise Exception(f"Failed after {max_retries} retries")
-
-    return wrapper
-
-async def get_proxy():
-    global proxies
-    proxies = await proxyModel.load(enable = 1)
-    if(len(proxies) == 0):
+async def get_proxy(use_manual=True):
+    if proxys_io.provider.enabled:
+        proxies = await proxys_io.provider.load()
+    elif use_manual:
+        proxies = [row['url'] for row in await proxyModel.load(enable=1)]
+        if not proxies:
+            return None
+    else:
         return None
-    proxy = proxies[int(int(time.time()) / 300) % len(proxies)]
-    return proxy['url']
+    return proxies[int(time.time()) // 300 % len(proxies)]
 
-@retry_request
+async def request(method, url, *, use_manual=True, **kwargs) -> httpx.Response:
+    enabled = proxys_io.provider.enabled
+    attempts = 3 if enabled or use_manual else 1
+    for attempt in range(attempts):
+        proxy = await get_proxy(use_manual)
+        try:
+            async with httpx.AsyncClient(proxy=proxy) as client:
+                response = await client.request(method, url, **kwargs)
+        except httpx.TransportError as exc:
+            retryable = isinstance(exc, (httpx.ConnectError, httpx.ReadTimeout))
+            if retryable and attempt + 1 < attempts:
+                continue
+            if enabled:
+                # HTTPS CONNECT reports a rejected proxy login as an exception.
+                if isinstance(exc, httpx.ProxyError) and str(exc).startswith('407'):
+                    raise proxys_io.ProxysIOError('Proxys.io 代理认证失败，请检查代理账号和密码') from None
+                raise proxys_io.ProxysIOError('通过 Proxys.io 请求失败，请检查代理地址或网络连接') from None
+            if retryable and use_manual:
+                raise Exception(f"Failed after {attempts} retries") from exc
+            raise
+        if enabled and response.status_code == 407:
+            raise proxys_io.ProxysIOError('Proxys.io 代理认证失败，请检查代理账号和密码')
+        return response
+
 async def get(url, headers=None, params=None) -> Response:
-    proxy = await get_proxy()
-    async with httpx.AsyncClient(proxy=proxy) as client:
-        response = await client.get(url, headers=headers, params=params)
-        return Response(response.status_code, response.text)
+    response = await request('GET', url, headers=headers, params=params)
+    return Response(response.status_code, response.text)
 
-@retry_request
 async def post(url, headers=None, data=None, json=None) -> Response:
-    proxy = await get_proxy()
-    async with httpx.AsyncClient(proxy=proxy) as client:
-        response = await client.post(url, headers=headers, json=json, data=data)
-        return Response(response.status_code, response.text)
+    response = await request('POST', url, headers=headers, json=json, data=data)
+    return Response(response.status_code, response.text)

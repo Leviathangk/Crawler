@@ -1,6 +1,10 @@
 from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 from importlib import import_module
 from lib.logger import logger
+from lib.requests import ProxysIOError
+from utils.error_code import ErrorCode
+from utils.reply import reply
 import uvicorn
 import yaml
 import argparse
@@ -10,6 +14,10 @@ CONFIG_PATH = ''
 
 app = FastAPI()
 services = ['xhs', 'weibo', 'taobao', 'kuaishou', 'jd', 'douyin', 'bilibili', 'proxies']
+
+@app.exception_handler(ProxysIOError)
+async def proxys_io_error(request, exc):
+    return JSONResponse(reply(ErrorCode.INTERNAL_ERROR, str(exc)))
 
 def register_router():
     for service in services:

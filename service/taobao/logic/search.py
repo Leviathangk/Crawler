@@ -49,6 +49,8 @@ async def search(keyword: str, cookie: str, page: int) -> dict:
         res_str = re.sub(r'^\s*mtopjsonp2\(|\)$', '', resp.text)
         res = json.loads(res_str)
         return res.get('data', {})
+    except requests.ProxysIOError:
+        raise
     except Exception as e:
         logger.error(f"failed to request {url}, error: {e}")
         return {}

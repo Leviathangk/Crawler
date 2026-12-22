@@ -102,8 +102,11 @@
 
 ## 代理
 
+[Proxys.io 快速接入](api/proxies/proxies.md#proxysio-快速接入)支持连接串和 API 两种配置方式。
+
 目前支持以下接口：
 
+- 检查 Proxys.io 配置和代理数量
 - 添加代理url
 - 移除代理url
 - 启用代理
