@@ -2,13 +2,20 @@
 
 ## 代理
 
-### Proxys.io 快速接入
+### PROXYS.IO 快速接入
+
+[PROXYS.IO](https://proxys.io/?refid=463047) 是本项目的赞助商。通过此推荐链接购买代理，项目维护者可能获得佣金。
+
+下单时可根据代理类型使用 Crawler 专属优惠码。
+
+- 数据中心代理使用 `CRAWLER` 立减 **10%**（9 折）。
+- 按 GB 计费的住宅代理使用 `CRAWLER35` 立减 **35%**（6.5 折）。
 
 下面两种方式任选一种。配置通过启动进程的环境变量读取，更改后需要重启。未设置任何 `PROXYS_IO_*` 变量时，原有手动代理池和直连行为保持不变。
 
 #### 粘贴一条代理连接串
 
-从 [Proxys.io 控制台](https://proxys.io/en) 复制 HTTP 代理的 `login:password@host:port`，也可带 `http://` 前缀。手动拼接时，请对用户名和密码中的特殊字符做 URL 编码，例如 `@` 写成 `%40`。这种方式无需账号 API 密钥。
+从 PROXYS.IO 控制台复制 HTTP 代理的 `login:password@host:port`，也可带 `http://` 前缀。手动拼接时，请对用户名和密码中的特殊字符做 URL 编码，例如 `@` 写成 `%40`。这种方式无需账号 API 密钥。
 
 在 Bash 或 Zsh 中执行第一行，粘贴连接串并按回车，输入不会回显。再执行其余两行。
 
@@ -74,7 +81,7 @@ curl http://localhost:8080/proxies/proxys-io/status
 
 - `enabled` 表示是否启用，`count` 是已加载的代理数量。此接口检查配置和凭据读取结果，不向目标网站发送测试流量。配置或读取失败时，`code` 为 `2`，按 `msg` 的提示检查配置。
 - 首次检查或使用时加载代理，之后每 5 分钟按需刷新并轮换。读取失败时暂停请求，通常 30 秒后可重试。限流时遵循供应商的 `Retry-After`。
-- 启用后只使用 Proxys.io，不会在失败时切换到直连或手动代理。Crawler 不会将 Proxys.io 凭据写入数据库，`/proxies/list` 和下方管理接口仍只管理手动代理。
+- 启用后只使用 PROXYS.IO，不会在失败时切换到直连或手动代理。Crawler 不会将 PROXYS.IO 凭据写入数据库，`/proxies/list` 和下方管理接口仍只管理手动代理。
 - 恢复原有行为时，执行 `unset PROXYS_IO_PROXY PROXYS_IO_API_KEY PROXYS_IO_PRODUCT PROXYS_IO_ORDER_ID PROXYS_IO_LIST_ID` 后重启。Docker 用户移除对应环境变量并重新创建容器。
 
 ### 手动代理池
