@@ -47,7 +47,7 @@
 
 通过上方 PROXYS.IO 推荐链接购买代理，项目维护者可能获得佣金。
 
-其他代理可通过[手动代理池](docs/api/proxies/proxies.md#手动代理池)接入，也可以[免费试用 RapidProxy](https://www.rapidproxy.io/?ref=crawler)。
+其他代理可通过[手动代理池](docs/api/proxies/proxies.md#手动代理池)接入。
 
 ## 快速开始
 
